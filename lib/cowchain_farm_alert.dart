@@ -13,11 +13,8 @@ Future<void> saveJob(List<CowchainFarmEvent> notificationJob, String jobTitle) a
   String filePath = '$currentPath/notification/$jobTitle.txt';
 
   // Write file
-  File myFile = await File(filePath).create(recursive: true);
-  IOSink sink = myFile.openWrite();
-  sink.write(json);
-  await sink.flush();
-  await sink.close();
+  final File myFile = await File(filePath).create(recursive: true);
+  await myFile.writeAsString(json);
 }
 
 /// [readJob]
@@ -58,11 +55,8 @@ Future<void> saveLatestLedger(int latestLedger, String ledgerTitle) async {
   String filePath = '$currentPath/notification/$ledgerTitle.txt';
 
   // Write file
-  File myFile = await File(filePath).create(recursive: true);
-  IOSink sink = myFile.openWrite();
-  sink.write(json);
-  await sink.flush();
-  await sink.close();
+  final File myFile = await File(filePath).create(recursive: true);
+  await myFile.writeAsString(json);
 }
 
 /// [readLatestLedger]
