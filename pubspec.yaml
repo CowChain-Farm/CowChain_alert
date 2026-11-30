@@ -1,13 +1,12 @@
 name: cowchain_farm_alert
-description: A notification app for Cowchain Farm.
+description: Event ingestion and push notification service for Cowchain Farm.
 version: 1.0.2
 publish_to: 'none'
-# repository: https://github.com/my_org/my_repo
+repository: https://github.com/CowChain-Farm/CowChain_alert
 
 environment:
   sdk: ^3.1.2
 
-# Add regular dependencies here.
 dependencies:
   args: ^2.4.2
   http: ^1.1.0
@@ -18,10 +17,6 @@ dependencies:
       # when using CodeMagic, always use HTTPS for github instead of GIT
       url: https://github.com/hasToDev/stellar_flutter_sdk.git
       ref: cli-build-support
-
-#dependency_overrides:
-#  stellar_flutter_sdk:
-#    path: ../stellar_flutter_sdk
 
 dev_dependencies:
   lints: ^2.0.0
