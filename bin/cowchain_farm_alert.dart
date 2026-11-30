@@ -252,7 +252,12 @@ void main(List<String> arguments) async {
               }
               // remove similar job on auctionNotificationJob & finalize the auction
               for (CowchainFarmEvent event in registerJob) {
-                await horizonTestNet.invokeFinalizeAuction(auctionID: event.auctionId);
+                bool finalized =
+                    await horizonTestNet.invokeFinalizeAuction(auctionID: event.auctionId);
+                if (!finalized) {
+                  stderr.writeln('Failed to finalize auction ${event.auctionId}, retrying later');
+                  continue;
+                }
 
                 auctionNotificationJob
                     .removeWhere((v) => v.event == event.event && v.auctionId == event.auctionId);
