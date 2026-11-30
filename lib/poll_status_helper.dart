@@ -4,6 +4,8 @@ import 'package:stellar_flutter_sdk/stellar_flutter_sdk.dart';
 
 import 'other.dart';
 
+const int maxPollAttempts = 60;
+
 class PollStatusHelper {
   PollStatusHelper._();
 
@@ -15,9 +17,16 @@ class PollStatusHelper {
     FormatException? error;
     GetTransactionResponse? transactionResponse;
     String status = GetTransactionResponse.STATUS_NOT_FOUND;
+    int attempts = 0;
 
     // loop get transaction
     while (status == GetTransactionResponse.STATUS_NOT_FOUND) {
+      if (attempts >= maxPollAttempts) {
+        error = FormatException(AppMessages.tryAgain);
+        break;
+      }
+      attempts++;
+
       // get transaction
       transactionResponse = await sorobanServer.getTransaction(transactionId);
       if (transactionResponse.error != null) {
