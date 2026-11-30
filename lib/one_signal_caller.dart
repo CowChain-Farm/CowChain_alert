@@ -75,7 +75,6 @@ class OneSignalCaller {
       'Authorization': 'Basic $restApiKey',
       'Accept': 'application/json',
       'Content-Type': 'application/json',
-      'Host': 'onesignal.com',
     };
 
     Response response = await httpClient.post(address, headers: headers, body: json).timeout(
@@ -155,7 +154,6 @@ class OneSignalCaller {
       'Authorization': 'Basic $restApiKey',
       'Accept': 'application/json',
       'Content-Type': 'application/json',
-      'Host': 'onesignal.com',
     };
 
     Response response = await httpClient.post(address, headers: headers, body: json).timeout(
