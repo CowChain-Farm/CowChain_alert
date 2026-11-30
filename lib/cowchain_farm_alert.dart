@@ -35,12 +35,15 @@ Future<List<CowchainFarmEvent>> readJob(String jobTitle) async {
   // Read file
   File myFile = File(filePath);
   String contents = await myFile.readAsString();
-  List<dynamic> contentDecoded = jsonDecode(contents);
-
-  List<CowchainFarmEvent> decodedEventList =
-      contentDecoded.map((v) => CowchainFarmEvent.fromJson(v)).toList();
-
-  return decodedEventList;
+  try {
+    final List<dynamic> contentDecoded = jsonDecode(contents) as List<dynamic>;
+    return contentDecoded
+        .map((dynamic v) => CowchainFarmEvent.fromJson(v as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    stderr.writeln('Unable to read job $jobTitle: $e');
+    return <CowchainFarmEvent>[];
+  }
 }
 
 /// [saveLatestLedger]
