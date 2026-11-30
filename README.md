@@ -1,165 +1,131 @@
-![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/dart-%230175C2.svg?style=for-the-badge&logo=dart&logoColor=white)
+# Cowchain Farm — notification service
 
-<br>
+[![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 <div align="center">
-<img src="cowchain_farm.png" alt="Cowchain" width="533">
-<p align="center">Smart contract-based Cow Farming web app built with Flutter and Soroban</p>
+  <img src="cowchain_farm.png" alt="Cowchain Farm" width="480">
+  <p>Watches Cowchain Farm contract events and delivers OneSignal push notifications.</p>
 </div>
 
-## About Cowchain Farm
+## Overview
 
-Cowchain Farm combines Rust-based smart contracts built with [Soroban](https://soroban.stellar.org) on Stellar
-blockchain, and a web app client to
-access the smart contracts functionality built with one of the most popular cross-platform
-frameworks, [Flutter](https://flutter.dev).
+This is a long-running Dart CLI. It polls the Soroban testnet for events emitted by the Cowchain
+Farm contract, groups them into notification jobs, and sends alerts through the OneSignal REST API.
+When an auction registration period ends, the service also invokes `finalize_auction` on chain
+using the configured admin key.
 
-Cowchain Farm smart contract will cover several capabilities of Soroban that exist in
-the [Preview 11 release](https://soroban.stellar.org/docs/reference/releases), which include:
+Related repositories in the [CowChain Farm organization](https://github.com/orgs/CowChain-Farm/repositories):
 
-1. Authentication and authorization
-2. Error handling
-3. Custom types
-4. Contract initialization
-5. Contract upgrading
-6. Payment transfer
-7. Data storage expiration
-8. Events
+| Repository | Purpose |
+| --- | --- |
+| `cowchain-farm-soroban` | Contract that emits the events |
+| `CowChain_app` | Flutter client |
+| `CowChain_alert` | This notification service |
 
-While the Cowchain Farm web app will cover the following:
+## Notifications
 
-1. Calling Soroban smart contract function using [Flutter Stellar SDK](https://pub.dev/packages/stellar_flutter_sdk)
-2. Communication with the [Freighter](https://www.freighter.app) browser extension
+| Event | Recipient | Message |
+| --- | --- | --- |
+| Feeding due | Cow owner | One or more cows are hungry |
+| Auction won | Winning bidder | Auction settled, cow is theirs |
+| Auction completed | Previous owner | Funds transferred |
+| Outbid refund | Bidder | Bid refunded |
 
-And the latest addition is the Cowchain Farm notification service, which includes:
-
-1. Ingesting events from Soroban smart contracts using [Dart CLI](https://dart.dev/tutorials/server/get-started) with [Flutter Stellar SDK](https://pub.dev/packages/stellar_flutter_sdk)
-2. Sending notifications to Cowchain Farm users using [OneSignal](https://onesignal.com)
-
-## Get Started
-
-This article is specifically about the Dart CLI notification service for Cowchain Farm.
-
-Discussion for Cowchain Farm smart contract is in the [Cowchain Farm Soroban repository](https://github.com/hasToDev/cowchain-farm-soroban), and the discussion for Cowchain Farm web app is in the [Cowchain Farm App repository](https://github.com/hasToDev/cowchain-farm-app).
-
-The Cowchain Farm Dart CLI in this repository was developed using `Dart version 3.1.2`
+To receive alerts, users register their Stellar public key in the mobile app. All event state is
+kept on disk in a local `notification/` directory so the service can resume after a restart.
 
 ## Prerequisites
 
-Before running the Cowchain Farm Dart CLI, there are several things we need first, including:
+- Dart 3.1.2 or newer.
+- A OneSignal app, its REST API key and an Android channel ID.
+- The deployed contract address and an admin Stellar secret key for auction finalization.
+- Network access to the Soroban RPC endpoint.
 
-1. OneSignal App ID
-2. OneSignal Rest API Key
-3. OneSignal Android Notification Channel ID
-4. Soroban smart contract Address (contract that we will listen to)
-5. Stellar account Secret Key (for invoking smart contract function)
+```shell
+dart --version
+dart pub get
+```
 
-## Clone, Run, and Build
+## Run
 
-1. Clone the repository:
-    ```shell
-    git clone https://github.com/hasToDev/cowchain-farm-alert.git
-    ```
-2. Install all the project dependencies:
-    ```dart
-    dart pub get
-    ```
-3. Run on local machine:
-    ```dart
-    dart run bin/cowchain_farm_alert.dart --soroban \
-    --app-id <OneSignal App ID> \
-    --restapi-key <OneSignal Rest API Key> \
-    --channel-id-android <OneSignal Android Notification Channel ID> \
-    --notification-color <color in ARGB format, e.g. FFFFAC45 \
-    --soroban-contract-address <Soroban smart contract address> \
-    --stellar-seed <Stellar account secret key for invoking smart contract> \
-    --interval <check Soroban event every X second, e.g 60>
-    ```
-4. Build on local machine:
-    ```dart
-    dart compile exe bin/cowchain_farm_alert.dart
-    ```
+```shell
+dart run bin/cowchain_farm_alert.dart \
+  --soroban \
+  --app-id <onesignal-app-id> \
+  --restapi-key <onesignal-rest-api-key> \
+  --channel-id-android <android-channel-id> \
+  --notification-color FFFFAC45 \
+  --soroban-contract-address <contract-address> \
+  --stellar-seed <admin-secret-key> \
+  --interval 60
+```
 
-## Deployment
+Run `dart run bin/cowchain_farm_alert.dart --help` for the full option list. The default poll
+interval is 30 seconds. `--ibiza` and `--estonia` are developer-only flags that exercise local
+file reads and writes; they do not contact the network.
 
-Dart is known for its limitation, which is [No cross-compilation support](https://github.com/dart-lang/sdk/issues/28617).
+> Secrets passed on the command line are visible in process listings. In production, wrap the
+> process with a secret manager or an ignored environment file and inject the values at runtime.
+> Never commit credentials. See [SECURITY.md](SECURITY.md).
 
-It means the compiler can create machine code only for the operating system you’re compiling.
-You need to run the compiler three times on three different machines to create executables for macOS, Windows, and Linux.
+## State files
 
-To overcome this limitation, we use a continuous integration (CI) provider that supports all three operating systems, [Codemagic](https://codemagic.io/start/).
-You can also follow [this](https://blog.codemagic.io/cross-compiling-dart-cli-applications-with-codemagic/) articles to learn how to Cross-compiling Dart CLI applications with Codemagic.
+| File | Contents |
+| --- | --- |
+| `notification/ledger.txt` | Last processed ledger sequence |
+| `notification/auction.txt` | Pending auction, refund and registration jobs |
+| `notification/activities.txt` | Pending feeding reminders |
 
-For the Cowchain Farm notification service, we choose to deploy the Dart CLI inside a [Docker](https://www.docker.com) container in a [cloud server](https://www.vultr.com/?ref=9253209) that runs [Ubuntu](https://ubuntu.com/).
+These files are ignored by Git. Delete them to force a fresh event scan.
 
-The following are the files used to carry out the deployment apart from the compiled Dart CLI:
+## Build
 
-1. Dockerfile
-   ```shell
-   FROM alpine:latest
-   LABEL maintainer="hasToDev"
-   RUN apk add libc6-compat
-   RUN mkdir /app
-   WORKDIR /app
-   COPY . .
-   ENV PORT 8080
-   RUN chmod +x /app/cowchain
-   CMD ["/app/cowchain", \
-   "--soroban", \
-   "--app-id=xxxx-xxxx-xxxx-xxxx", \
-   "--restapi-key=xxxx", \
-   "--channel-id-android=xxxx-xxxx-xxxx-xxxx", \
-   "--notification-color=FFFFAC45", \
-   "--soroban-contract-address=CAV...HXJ", \
-   "--stellar-seed=SY6...WQZ", \
-   "--interval=60" \
-   ]
-   ```
-2. compose.yaml
-   ```yaml
-   version: '3.7'
-   
-   services:
-     cowapp:
-       container_name: cowapp_dev
-       restart: always
-       build: .
-       image: cowapp
-       networks:
-         - soroban_net
-       volumes:
-         - soroban_vol:/app/
-       ports:
-         - 80:8080
-   networks:
-     soroban_net:
-       external: true
-   volumes:
-     soroban_vol:
-       external: true
-   ```
+Dart cannot cross-compile, so native executables are produced per platform with
+[Codemagic](https://codemagic.io) (see [`codemagic.yaml`](codemagic.yaml)):
 
-## What does this CLI do?
+```shell
+dart compile exe bin/cowchain_farm_alert.dart -o cowchain
+```
 
-This CLI will listen to events emitted by Cowchain Farm smart contracts.
-Then, this event will be processed according to its type.
+## Deploy
 
-This CLI will send notifications when your cow starts to feel hungry, when you win an auction, or when your funds are refunded because someone outbid you at an auction.
+A minimal container image can run the compiled executable:
 
-So that you can receive notifications provided by the CLI, you must install the Cowchain Farm notification app on your mobile phone, which you can download at [this link](https://www.dropbox.com/scl/fi/q6qksqguoi30dgfo3t5c2/cowchain_farm_200.apk?rlkey=7n0xadf3j6r01hp65jxsdo0fo&raw=1).
+```dockerfile
+FROM alpine:latest
+RUN apk add --no-cache libc6-compat
+RUN mkdir /app
+WORKDIR /app
+COPY cowchain /app/cowchain
+RUN chmod +x /app/cowchain
+ENTRYPOINT ["/app/cowchain"]
+```
 
-You can also clone the repository for Cowchain Farm notification app at [Cowchain Farm App repository](https://github.com/hasToDev/cowchain-farm-app), and build the app by yourself.
-Currently, the app only supports Android mobile phones.
+Pass configuration at runtime rather than baking secrets into the image:
 
-After installing, register the account ID or public key of the Stellar account you use to play Cowchain Farm.
-Once registered, notifications sent by CLI will reach you on your phone.
+```shell
+docker run --rm \
+  -e ONESIGNAL_APP_ID=<app-id> \
+  -e ONESIGNAL_REST_API_KEY=<key> \
+  cowchain \
+  --soroban \
+  --app-id "$ONESIGNAL_APP_ID" \
+  --restapi-key "$ONESIGNAL_REST_API_KEY" \
+  --soroban-contract-address <contract-address> \
+  --stellar-seed <admin-secret-key> \
+  --interval 60
+```
+
+Mount a volume at the working directory if you want the `notification/` state to survive
+container restarts.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and conventions, and
+[CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
-The Cowchain Farm is distributed under an MIT license. See the [LICENSE](LICENSE) for more information.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-## Contact
-
-[Hasto](https://github.com/hasToDev) - [@HasToDev](https://twitter.com/HasToDev)
+Distributed under the [MIT License](LICENSE).
