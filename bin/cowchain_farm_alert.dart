@@ -23,13 +23,11 @@ void main(List<String> arguments) async {
   parser.addOption(
     'app-id',
     abbr: 'a',
-    mandatory: true,
     help: 'OneSignal App ID',
   );
   parser.addOption(
     'restapi-key',
     abbr: 'r',
-    mandatory: true,
     help: 'OneSignal RestAPI Key',
   );
   parser.addOption(
@@ -48,13 +46,11 @@ void main(List<String> arguments) async {
   parser.addOption(
     'soroban-contract-address',
     abbr: 'd',
-    mandatory: true,
     help: 'Soroban Contract Address',
   );
   parser.addOption(
     'stellar-seed',
     abbr: 'x',
-    mandatory: true,
     help: 'Stellar Account Seed',
   );
 
