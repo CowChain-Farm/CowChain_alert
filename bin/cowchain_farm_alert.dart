@@ -379,7 +379,7 @@ void main(List<String> arguments) async {
       }
     }
   } catch (e) {
-    print(e.toString());
+    stderr.writeln(e.toString());
     exitCode = 2;
   }
 }
