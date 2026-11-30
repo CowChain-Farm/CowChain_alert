@@ -1,6 +1,21 @@
-# https://dart.dev/guides/libraries/private-files
-# Created by `dart pub`
-.idea/
+# Dart tooling
 .dart_tool/
+.packages
+build/
+coverage/
+
+# Runtime state and compiled executables
+/notification/
+/temp/
+*.exe
+cowchain
+
+# Secrets
+.env
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
 *.bat
-/temp
