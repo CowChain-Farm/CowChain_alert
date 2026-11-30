@@ -9,6 +9,11 @@ const String eventTypeContract = 'contract';
 const String eventTypeDiagnostic = 'diagnostic';
 const int firstRunLedgerOffset = 50;
 
+int firstRunStartLedger(int latestLedger, {int offset = firstRunLedgerOffset}) {
+  final int start = latestLedger - offset;
+  return start < 0 ? 0 : start;
+}
+
 class SorobanEventsHandler {
   SorobanEventsHandler({
     required this.sdk,
@@ -45,8 +50,7 @@ class SorobanEventsHandler {
       if (latestLedger == 0) {
         return (null, null, 'fail to get latest ledger sequence');
       }
-      latestLedger = latestLedger - firstRunLedgerOffset;
-      startLedger = latestLedger.toString();
+      startLedger = firstRunStartLedger(latestLedger).toString();
     }
 
     // Create get event request
