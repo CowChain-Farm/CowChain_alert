@@ -85,7 +85,11 @@ class OneSignalCaller {
       },
     );
 
-    if (response.statusCode != 200) stdout.writeln(body);
+    if (response.statusCode != 200) {
+      stderr.writeln(
+        'OneSignal notification failed: ${response.statusCode} ${response.body}',
+      );
+    }
   }
 
   Future<void> createAuctionNotification({
@@ -161,6 +165,10 @@ class OneSignalCaller {
       },
     );
 
-    if (response.statusCode != 200) stdout.writeln(body);
+    if (response.statusCode != 200) {
+      stderr.writeln(
+        'OneSignal notification failed: ${response.statusCode} ${response.body}',
+      );
+    }
   }
 }
