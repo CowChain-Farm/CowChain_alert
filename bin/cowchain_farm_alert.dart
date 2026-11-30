@@ -90,6 +90,12 @@ void main(List<String> arguments) async {
       return;
     }
 
+    num interval = num.tryParse(results['interval']) ?? 0;
+    if (interval <= 0) {
+      stdout.writeln('Invalid interval, using the default of 30 seconds');
+      interval = 30;
+    }
+
     // Access Soroban Events Handler
     if (results['soroban']) {
       // OneSignal Setup
@@ -129,7 +135,6 @@ void main(List<String> arguments) async {
 
       // Listen to Cowchain Farm Contract Event
       bool starting = true;
-      num interval = num.tryParse(results['interval']) ?? 0;
       int latestLedger = await readLatestLedger(jobLedger);
       int nextJobLedger = 0;
 
